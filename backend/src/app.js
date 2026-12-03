@@ -5,7 +5,7 @@ const app = express();
 app.get("/", (req, res) => {
     res.json({
         mensaje: "API de gestion de negocio",
-        version: ProcessingInstruction.env.APP_VERSION || "dev",
+        version: process.env.APP_VERSION || "dev",
     });
 });
 
