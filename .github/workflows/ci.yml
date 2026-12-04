@@ -1,4 +1,4 @@
-name: CI/CD KinesioGest
+name: KinesioGest CI/CD
 
 on:
     push:
@@ -11,24 +11,52 @@ env:
 
 jobs:
     test:
-        name: Test del backend
+        name: Tests del backend
         runs-on: ubuntu-latest
         defaults:
             run:
                 working-directory: backend
         steps:
-            - name: Bajar el codigo
+            - name: Descargar el codigo
               uses: actions/checkout@v4
 
-            - name: Node 24
+            - name: Install Node 24
               uses: actions/setup-node@v4
               with:
                   node-version: 24
                   cache: npm
                   cache-dependency-path: backend/package-lock.json
 
-            - name: Dependencias
+            - name: dependencias
               run: npm ci
 
-            - name: Run test
+            - name: Correr tests
               run: npm test
+
+    build-push:
+        name: Build push de la imagen
+        needs: test
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - name: descargar codigo
+              uses: actions/checkout@v4
+
+            - name: login en GitHub Container Registry
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build y push
+              uses: docker/build-push-action@v6
+              with:
+                  context: ./backend
+                  push: true
+                  tags: |
+                      ${{ env.IMAGE_NAME }}:${{ github.sha }}
+                      ${{ env.IMAGE_NAME }}:latest
