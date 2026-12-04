@@ -4,7 +4,7 @@ const app = express();
 
 app.get("/", (req, res) => {
     res.json({
-        mensaje: "API de gestion de negocio",
+        mensaje: "API de KinesioGest",
         version: process.env.APP_VERSION || "dev",
     });
 });
