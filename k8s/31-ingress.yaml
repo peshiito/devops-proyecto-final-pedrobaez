@@ -1,0 +1,19 @@
+# Ingress kinesiogest.localhost --> service del backend
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: kinesiogest
+    namespace: kinesiogest
+spec:
+    ingressClassName: traefik
+    rules:
+        - host: kinesiogest.localhost
+          http:
+              paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                        service:
+                            name: backend
+                            port:
+                                number: 80
