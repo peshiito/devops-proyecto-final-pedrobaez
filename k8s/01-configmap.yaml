@@ -1,0 +1,14 @@
+# Configuración NO secreta
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: kinesiogest-config
+    namespace: kinesiogest
+data:
+    POSTGRES_USER: kinesio
+    POSTGRES_DB: kinesiogest
+    DB_HOST: postgres # nombre del Service de PostgreSQL dentro del cluster
+    DB_PORT: "5432"
+    JWT_EXPIRES_IN: 8h
+    ADMIN_EMAIL: admin@kinesiogest.com
+    ZONA_HORARIA: America/Argentina/Buenos_Aires
