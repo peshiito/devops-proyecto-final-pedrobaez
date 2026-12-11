@@ -6,12 +6,13 @@ const profesionalesRoutes = require("./routes/profesionales.routes");
 const pacientesRoutes = require("./routes/pacientes.routes");
 const tratamientosRoutes = require("./routes/tratamientos.routes");
 const turnosRoutes = require("./routes/turnos.routes");
+const evolucionesRoutes = require("./routes/evoluciones.routes");
+const estudiosRoutes = require("./routes/estudios.routes");
 
 const app = express();
 
 app.use(express.json());
 
-// Ruta principal
 app.get("/", (req, res) => {
     res.json({
         mensaje: "API de KinesioGest",
@@ -31,7 +32,10 @@ app.use("/api/profesionales", profesionalesRoutes);
 app.use("/api/pacientes", pacientesRoutes);
 app.use("/api/tratamientos", tratamientosRoutes);
 app.use("/api/turnos", turnosRoutes);
+app.use("/api/evoluciones", evolucionesRoutes);
+app.use("/api/estudios", estudiosRoutes);
 
+// Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
 });
