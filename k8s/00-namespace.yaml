@@ -1,0 +1,5 @@
+# Todo KinesioGest vive en su propio "espacio" dentro del cluster
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: kinesiogest
