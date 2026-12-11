@@ -1,0 +1,71 @@
+# Deployment: el backend con 2 copias
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: backend
+    namespace: kinesiogest
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: backend
+    # Rolling update: reemplaza los pods de a uno, sin cortar el servicio
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxUnavailable: 0
+            maxSurge: 1
+    template:
+        metadata:
+            labels:
+                app: backend
+        spec:
+            containers:
+                - name: backend
+                  image: kinesiogest-backend:0.1.0
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - containerPort: 3000
+                  envFrom:
+                      - configMapRef:
+                            name: kinesiogest-config
+                      - secretRef:
+                            name: kinesiogest-secrets
+                  env:
+                      - name: APP_VERSION
+                        value: "0.1.0"
+                  # Esta lista para recibir trafico?
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 3000
+                      initialDelaySeconds: 3
+                      periodSeconds: 5
+                  # Sigue viva? Si falla 3 veces seguidas, Kubernetes la reinicia
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: 3000
+                      initialDelaySeconds: 10
+                      periodSeconds: 10
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          cpu: 100m
+                          memory: 128Mi
+                      limits:
+                          cpu: 500m
+                          memory: 256Mi
+---
+# Service: un nombre fijo que reparte el trafico entre las copias
+apiVersion: v1
+kind: Service
+metadata:
+    name: backend
+    namespace: kinesiogest
+spec:
+    selector:
+        app: backend
+    ports:
+        - port: 80
+          targetPort: 3000

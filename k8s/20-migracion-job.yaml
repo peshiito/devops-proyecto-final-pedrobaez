@@ -1,0 +1,26 @@
+# Job: corre UNA vez y termina. Crea las tablas, carga los catalogos y el primer admin.
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: migracion
+    namespace: kinesiogest
+spec:
+    backoffLimit: 5 # si falla (ej: la base todavía no esta lista), reintenta hasta 5 veces
+    template:
+        spec:
+            restartPolicy: OnFailure
+            containers:
+                - name: migracion
+                  image: kinesiogest-backend:0.1.0
+                  imagePullPolicy: IfNotPresent
+                  command:
+                      [
+                          "sh",
+                          "-c",
+                          "node scripts/migrate.js && node scripts/seed-catalogos.js && node scripts/seed-admin.js",
+                      ]
+                  envFrom:
+                      - configMapRef:
+                            name: kinesiogest-config
+                      - secretRef:
+                            name: kinesiogest-secrets

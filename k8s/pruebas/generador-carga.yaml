@@ -1,0 +1,23 @@
+# Pod de prueba: hace logins sin parar para subir el uso de CPU y ver escalar al HPA.
+# El login es "pesado" a propoclesito: bcrypt usa mucha CPU para comparar contraseñas.
+# Se aplica a mano: kubectl apply -f k8s/pruebas/generador-carga.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+    name: generador-carga
+    namespace: kinesiogest
+spec:
+    restartPolicy: Never
+    containers:
+        - name: carga
+          image: busybox:1.37
+          command:
+              - sh
+              - -c
+              - |
+                  while true; do
+                    wget -q -O /dev/null \
+                      --header 'Content-Type: application/json' \
+                      --post-data '{"email":"admin@kinesiogest.com","password":"Admin12345"}' \
+                      http://backend/api/auth/login
+                  done
