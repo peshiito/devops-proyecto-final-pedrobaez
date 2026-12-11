@@ -3,6 +3,9 @@ const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
 const catalogosRoutes = require("./routes/catalogos.routes");
 const profesionalesRoutes = require("./routes/profesionales.routes");
+const pacientesRoutes = require("./routes/pacientes.routes");
+const tratamientosRoutes = require("./routes/tratamientos.routes");
+const turnosRoutes = require("./routes/turnos.routes");
 
 const app = express();
 
@@ -16,7 +19,6 @@ app.get("/", (req, res) => {
     });
 });
 
-// Ruta de salud: Kubernetes la usa para saber si la app está viva
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
@@ -26,8 +28,10 @@ app.use("/api/auth", authRoutes);
 app.use("/api/usuarios", usuariosRoutes);
 app.use("/api/catalogos", catalogosRoutes);
 app.use("/api/profesionales", profesionalesRoutes);
+app.use("/api/pacientes", pacientesRoutes);
+app.use("/api/tratamientos", tratamientosRoutes);
+app.use("/api/turnos", turnosRoutes);
 
-// Ruta no encontrada
 app.use((req, res) => {
     res.status(404).json({ error: "Ruta no encontrada" });
 });
