@@ -18,6 +18,6 @@ spec:
                   while true; do
                     wget -q -O /dev/null \
                       --header 'Content-Type: application/json' \
-                      --post-data '{"email":"admin@kinesiogest.com","password":"Admin12345"}' \
+                      --post-data '{"email":"admin@kinesiogest.com","password":"chanchis1"}' \
                       http://backend/api/auth/login
                   done
