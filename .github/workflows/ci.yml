@@ -2,14 +2,15 @@ name: KinesioGest CI/CD
 
 on:
     push:
-        branches: [main]
+        branches: [main, developer]
     pull_request:
-        branches: [main]
+        branches: [main, developer]
 
 env:
     IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/kinesiogest-backend
 
 jobs:
+    # 1. CI: tests
     test:
         name: Tests del backend
         runs-on: ubuntu-latest
@@ -17,35 +18,160 @@ jobs:
             run:
                 working-directory: backend
         steps:
-            - name: Descargar el codigo
+            - name: Descargar el código
               uses: actions/checkout@v4
 
-            - name: Install Node 24
+            - name: Instalar Node 24
               uses: actions/setup-node@v4
               with:
                   node-version: 24
                   cache: npm
                   cache-dependency-path: backend/package-lock.json
 
-            - name: dependencias
+            - name: Instalar dependencias
               run: npm ci
 
             - name: Correr tests
               run: npm test
 
+    # 2. SAST: analisis estático del codigo (CodeQL)
+    sast:
+        name: SAST - CodeQL
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            security-events: write
+            actions: read
+        steps:
+            - name: Descargar el código
+              uses: actions/checkout@v4
+
+            - name: Inicializar CodeQL
+              uses: github/codeql-action/init@v4
+              with:
+                  languages: javascript-typescript
+                  build-mode: none
+
+            - name: Analizar el código
+              uses: github/codeql-action/analyze@v4
+              with:
+                  category: "/language:javascript-typescript"
+
+    #  3. Auditoría de dependencias (librerias con vulnerabilidades)
+    dependencias:
+        name: Auditoría de dependencias
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: backend
+        steps:
+            - name: Descargar el código
+              uses: actions/checkout@v4
+
+            - name: Instalar Node 24
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+
+            - name: npm audit (solo dependencias de producción, falla con severidad alta)
+              run: npm audit --omit=dev --audit-level=high
+
+    # 4. CD: entorno efimero con Terraform + Kubernetes + DAST
+    staging:
+        name: Deploy efímero + DAST
+        needs: [test, sast, dependencias]
+        # Solo en PRs hacia main y en pushes a main
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Descargar el código
+              uses: actions/checkout@v4
+
+            - name: Instalar kind
+              run: |
+                  curl -sSLo kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+                  chmod +x kind
+                  sudo mv kind /usr/local/bin/kind
+                  kind version
+
+            - name: Instalar Terraform
+              uses: hashicorp/setup-terraform@v3
+              with:
+                  terraform_wrapper: false
+
+            - name: Generar contraseña del admin (aleatoria, solo para esta ejecución)
+              run: |
+                  CLAVE=$(openssl rand -hex 16)
+                  echo "::add-mask::$CLAVE"
+                  echo "TF_VAR_admin_password=$CLAVE" >> "$GITHUB_ENV"
+
+            - name: Construir la imagen del backend
+              run: docker build -t kinesiogest-backend:0.1.0 backend
+
+            - name: Terraform - crear cluster, Traefik, metrics-server y secretos
+              run: |
+                  terraform -chdir=terraform init -input=false
+                  terraform -chdir=terraform validate
+                  terraform -chdir=terraform apply -auto-approve -input=false
+
+            - name: Kubernetes - desplegar KinesioGest
+              run: |
+                  kind load docker-image kinesiogest-backend:0.1.0 --name kinesiogest
+                  kubectl apply -f k8s/
+                  kubectl wait --for=condition=complete job/migracion -n kinesiogest --timeout=300s
+                  kubectl rollout status deployment/backend -n kinesiogest --timeout=180s
+                  kubectl get pods,svc,ingress,hpa -n kinesiogest
+
+            - name: Smoke tests (¿responde la app desplegada?)
+              run: |
+                  curl -sf http://kinesiogest.localhost/health
+                  curl -sf http://kinesiogest.localhost/ | grep -q "KinesioGest"
+                  curl -sf -X POST http://kinesiogest.localhost/api/auth/login \
+                    -H "Content-Type: application/json" \
+                    -d "{\"email\":\"admin@kinesiogest.com\",\"password\":\"$TF_VAR_admin_password\"}" | grep -q token
+                  echo "Smoke tests OK"
+
+            - name: DAST - OWASP ZAP (escaneo de la app en ejecución)
+              run: |
+                  mkdir -p zap && chmod 777 zap
+                  docker run --rm --network host \
+                    --add-host kinesiogest.localhost:127.0.0.1 \
+                    -v "$PWD/zap:/zap/wrk:rw" \
+                    ghcr.io/zaproxy/zaproxy:stable \
+                    zap-baseline.py -t http://kinesiogest.localhost -r reporte-zap.html -J reporte-zap.json -I
+
+            - name: Guardar el reporte de ZAP
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: reporte-dast-zap
+                  path: zap/
+
+            - name: Diagnóstico si algo falló
+              if: failure()
+              run: |
+                  kubectl get all -n kinesiogest || true
+                  kubectl logs job/migracion -n kinesiogest || true
+                  kubectl logs deployment/backend -n kinesiogest || true
+
+            - name: Terraform - destruir el entorno (FinOps)
+              if: always()
+              run: terraform -chdir=terraform destroy -auto-approve -input=false
+
+    # 5. Publicar la imagen (solo main y solo si staging paso)
     build-push:
-        name: Build push de la imagen
-        needs: test
+        name: Build y push de la imagen
+        needs: [staging]
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         permissions:
             contents: read
             packages: write
         steps:
-            - name: descargar codigo
+            - name: Descargar el código
               uses: actions/checkout@v4
 
-            - name: login en GitHub Container Registry
+            - name: Login en GitHub Container Registry
               uses: docker/login-action@v3
               with:
                   registry: ghcr.io
