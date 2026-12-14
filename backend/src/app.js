@@ -1,4 +1,5 @@
 const express = require("express");
+const { medirPeticiones } = require("./metricas");
 const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
 const catalogosRoutes = require("./routes/catalogos.routes");
@@ -11,8 +12,12 @@ const estudiosRoutes = require("./routes/estudios.routes");
 
 const app = express();
 
+// Mide cada request ( info de Prometheus)
+app.use(medirPeticiones);
+
 app.use(express.json());
 
+// Ruta principal
 app.get("/", (req, res) => {
     res.json({
         mensaje: "API de KinesioGest",
@@ -20,6 +25,7 @@ app.get("/", (req, res) => {
     });
 });
 
+// Ruta de salud: Kubernetes health
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
