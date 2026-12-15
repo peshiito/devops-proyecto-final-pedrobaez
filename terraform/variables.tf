@@ -39,3 +39,34 @@ variable "admin_password" {
   type        = string
   sensitive   = true
 }
+
+# ─────────── Monitoreo ───────────
+variable "habilitar_monitoreo" {
+  description = "Instalar Prometheus y Grafana (en el CI se apaga para ahorrar tiempo)"
+  type        = bool
+  default     = true
+}
+
+variable "namespace_monitoreo" {
+  description = "Namespace de Prometheus y Grafana"
+  type        = string
+  default     = "monitoreo"
+}
+
+variable "kube_prometheus_stack_version" {
+  description = "Versión del chart kube-prometheus-stack"
+  type        = string
+  default     = "96.2.1"
+}
+
+variable "grafana_admin_password" {
+  description = "Contraseña del usuario admin de Grafana"
+  type        = string
+  sensitive   = true
+  default     = null
+
+  validation {
+    condition     = !var.habilitar_monitoreo || try(length(var.grafana_admin_password) >= 8, false)
+    error_message = "Con el monitoreo habilitado, grafana_admin_password debe tener al menos 8 caracteres."
+  }
+}
