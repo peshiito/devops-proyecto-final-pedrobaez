@@ -13,7 +13,17 @@ output "url_app" {
   value       = "http://kinesiogest.localhost"
 }
 
+output "url_grafana" {
+  description = "Grafana (usuario admin)"
+  value       = var.habilitar_monitoreo ? "http://grafana.localhost" : "monitoreo deshabilitado"
+}
+
+output "url_prometheus" {
+  description = "Prometheus"
+  value       = var.habilitar_monitoreo ? "http://prometheus.localhost" : "monitoreo deshabilitado"
+}
+
 output "siguiente_paso" {
   description = "Qué hacer después del apply"
-  value       = "kind load docker-image kinesiogest-backend:0.1.0 --name ${module.cluster.nombre} && kubectl apply -f k8s/"
+  value       = "kind load docker-image kinesiogest-backend:0.2.0 --name ${module.cluster.nombre} && kubectl apply -f k8s/ && kubectl apply -f k8s/monitoreo/"
 }

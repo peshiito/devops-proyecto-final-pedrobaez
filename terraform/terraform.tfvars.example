@@ -1,2 +1,3 @@
 # Copiar como terraform.tfvars (ese archivo NO se sube a Git)
-admin_password = "cambiar_esta_clave"
+admin_password         = "cambiar_esta_clave"
+grafana_admin_password = "cambiar_esta_clave"

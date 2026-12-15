@@ -1,4 +1,4 @@
-# 1. El cluster de Kubernetes (kind)
+# 1. El cluster de Kubernetes
 module "cluster" {
   source = "./modules/cluster"
 
@@ -7,7 +7,7 @@ module "cluster" {
   node_port_http = var.node_port_http
 }
 
-# 2. La plataforma: Ingress controller + metricas
+# 2. La plataforma: Ingress controller + metricas 
 module "plataforma" {
   source = "./modules/plataforma"
 
@@ -18,7 +18,7 @@ module "plataforma" {
   depends_on = [module.cluster]
 }
 
-# 3. La base de la app: namespace y secretos
+# 3. La base de la app
 module "app_base" {
   source = "./modules/app-base"
 
@@ -26,4 +26,16 @@ module "app_base" {
   admin_password = var.admin_password
 
   depends_on = [module.cluster]
+}
+
+#  4. Monitoreo: Prometheus + Grafana 
+module "monitoreo" {
+  source = "./modules/monitoreo"
+  count  = var.habilitar_monitoreo ? 1 : 0
+
+  namespace              = var.namespace_monitoreo
+  chart_version          = var.kube_prometheus_stack_version
+  grafana_admin_password = var.grafana_admin_password
+
+  depends_on = [module.plataforma]
 }
