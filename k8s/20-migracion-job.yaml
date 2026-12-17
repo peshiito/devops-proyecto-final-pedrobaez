@@ -11,7 +11,7 @@ spec:
             restartPolicy: OnFailure
             containers:
                 - name: migracion
-                  image: kinesiogest-backend:0.2.0
+                  image: kinesiogest-backend:0.3.0
                   imagePullPolicy: IfNotPresent
                   command:
                       [

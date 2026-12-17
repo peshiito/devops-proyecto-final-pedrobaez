@@ -1,4 +1,5 @@
 const express = require("express");
+const helmet = require("helmet");
 const { medirPeticiones } = require("./metricas");
 const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
@@ -12,12 +13,19 @@ const estudiosRoutes = require("./routes/estudios.routes");
 
 const app = express();
 
-// Mide cada request ( info de Prometheus)
+app.use(helmet());
+
+app.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    next();
+});
+
+// Mide cada request (para Prometheus)
 app.use(medirPeticiones);
 
 app.use(express.json());
 
-// Ruta principal
 app.get("/", (req, res) => {
     res.json({
         mensaje: "API de KinesioGest",
@@ -25,7 +33,7 @@ app.get("/", (req, res) => {
     });
 });
 
-// Ruta de salud: Kubernetes health
+// Ruta de salud: Kubernetes Health
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
