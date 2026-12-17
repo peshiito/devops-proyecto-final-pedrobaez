@@ -1,0 +1,56 @@
+# http://prometheus.localhost/alerts
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: kinesiogest-alertas
+    namespace: kinesiogest
+spec:
+    groups:
+        - name: kinesiogest
+          rules:
+              # Ningún pod del backend responde
+              - alert: BackendCaido
+                expr: absent(up{namespace="kinesiogest", job="backend"} == 1)
+                for: 1m
+                labels:
+                    severity: critical
+                annotations:
+                    summary: "El backend de KinesioGest no responde"
+                    description: "Prometheus no puede leer las métricas de ningún pod del backend hace más de 1 minuto."
+
+              # Más del 5% de los requests terminan en error 5xx
+              - alert: ErroresAltos
+                expr: |
+                    sum(rate(http_requests_total{namespace="kinesiogest", status=~"5.."}[5m]))
+                      / sum(rate(http_requests_total{namespace="kinesiogest"}[5m])) > 0.05
+                for: 5m
+                labels:
+                    severity: warning
+                annotations:
+                    summary: "Muchos errores 5xx en el backend"
+                    description: "Más del 5% de los requests fallan con error del servidor."
+
+              # El 95% de los requests tarda más de 1 segundo
+              - alert: LatenciaAlta
+                expr: |
+                    histogram_quantile(0.95,
+                      sum by (le) (rate(http_request_duration_seconds_bucket{namespace="kinesiogest", route!="/health"}[5m]))
+                    ) > 1
+                for: 5m
+                labels:
+                    severity: warning
+                annotations:
+                    summary: "El backend está lento"
+                    description: "El percentil 95 de la latencia supera 1 segundo."
+
+              # FinOps / capacidad: el HPA llegó al máximo de replicas y se queda ahí
+              - alert: HPAalMaximo
+                expr: |
+                    kube_horizontalpodautoscaler_status_current_replicas{namespace="kinesiogest", horizontalpodautoscaler="backend"}
+                      >= kube_horizontalpodautoscaler_spec_max_replicas{namespace="kinesiogest", horizontalpodautoscaler="backend"}
+                for: 10m
+                labels:
+                    severity: warning
+                annotations:
+                    summary: "El backend está al máximo de réplicas"
+                    description: "El HPA está en 10 réplicas hace 10 minutos: revisar el tráfico o subir el límite (impacta en costos)."
