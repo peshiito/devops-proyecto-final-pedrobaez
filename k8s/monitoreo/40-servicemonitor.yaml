@@ -1,0 +1,14 @@
+# ServiceMonitor: le dice a Prometheus que lea las metricas del Service backend
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: backend
+    namespace: kinesiogest
+spec:
+    selector:
+        matchLabels:
+            app: backend
+    endpoints:
+        - port: metricas
+          path: /metrics
+          interval: 15s

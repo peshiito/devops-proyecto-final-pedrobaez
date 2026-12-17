@@ -22,10 +22,13 @@ spec:
         spec:
             containers:
                 - name: backend
-                  image: kinesiogest-backend:0.1.0
+                  image: kinesiogest-backend:0.2.0
                   imagePullPolicy: IfNotPresent
                   ports:
-                      - containerPort: 3000
+                      - name: http
+                        containerPort: 3000
+                      - name: metricas
+                        containerPort: 9464
                   envFrom:
                       - configMapRef:
                             name: kinesiogest-config
@@ -33,15 +36,15 @@ spec:
                             name: kinesiogest-secrets
                   env:
                       - name: APP_VERSION
-                        value: "0.1.0"
-                  # Esta lista para recibir trafico?
+                        value: "0.2.0"
+
                   readinessProbe:
                       httpGet:
                           path: /health
                           port: 3000
                       initialDelaySeconds: 3
                       periodSeconds: 5
-                  # Sigue viva? Si falla 3 veces seguidas, Kubernetes la reinicia
+                  # pregunta si esta viva, en caso de que no Kubernets lo reinicia
                   livenessProbe:
                       httpGet:
                           path: /health
@@ -57,15 +60,21 @@ spec:
                           cpu: 500m
                           memory: 256Mi
 ---
-# Service: un nombre fijo que reparte el trafico entre las copias
+#  Service
 apiVersion: v1
 kind: Service
 metadata:
     name: backend
     namespace: kinesiogest
+    labels:
+        app: backend
 spec:
     selector:
         app: backend
     ports:
-        - port: 80
-          targetPort: 3000
+        - name: http
+          port: 80
+          targetPort: http
+        - name: metricas # el ServiceMonitor
+          port: 9464
+          targetPort: metricas
