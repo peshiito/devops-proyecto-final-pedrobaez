@@ -19,10 +19,10 @@ jobs:
                 working-directory: backend
         steps:
             - name: Descargar el código
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Instalar Node 24
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: 24
                   cache: npm
@@ -44,7 +44,7 @@ jobs:
             actions: read
         steps:
             - name: Descargar el código
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Inicializar CodeQL
               uses: github/codeql-action/init@v4
@@ -66,10 +66,10 @@ jobs:
                 working-directory: backend
         steps:
             - name: Descargar el código
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Instalar Node 24
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: 24
 
@@ -85,7 +85,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Descargar el código
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Instalar kind
               run: |
@@ -107,7 +107,7 @@ jobs:
                   echo "TF_VAR_habilitar_monitoreo=false" >> "$GITHUB_ENV"
 
             - name: Construir la imagen del backend
-              run: docker build -t kinesiogest-backend:0.2.0 backend
+              run: docker build -t kinesiogest-backend:0.3.0 backend
 
             - name: Terraform - crear cluster, Traefik, metrics-server y secretos
               run: |
@@ -117,7 +117,7 @@ jobs:
 
             - name: Kubernetes - desplegar KinesioGest
               run: |
-                  kind load docker-image kinesiogest-backend:0.2.0 --name kinesiogest
+                  kind load docker-image kinesiogest-backend:0.3.0 --name kinesiogest
                   kubectl apply -f k8s/
                   kubectl wait --for=condition=complete job/migracion -n kinesiogest --timeout=300s
                   kubectl rollout status deployment/backend -n kinesiogest --timeout=180s
@@ -143,7 +143,7 @@ jobs:
 
             - name: Guardar el reporte de ZAP
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v6
               with:
                   name: reporte-dast-zap
                   path: zap/
@@ -170,17 +170,17 @@ jobs:
             packages: write
         steps:
             - name: Descargar el código
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Login en GitHub Container Registry
-              uses: docker/login-action@v3
+              uses: docker/login-action@v4
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
 
             - name: Build y push
-              uses: docker/build-push-action@v6
+              uses: docker/build-push-action@v7
               with:
                   context: ./backend
                   push: true

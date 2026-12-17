@@ -25,5 +25,5 @@ output "url_prometheus" {
 
 output "siguiente_paso" {
   description = "Qué hacer después del apply"
-  value       = "kind load docker-image kinesiogest-backend:0.2.0 --name ${module.cluster.nombre} && kubectl apply -f k8s/ && kubectl apply -f k8s/monitoreo/"
+  value       = "kind load docker-image kinesiogest-backend:0.3.0 --name ${module.cluster.nombre} && kubectl apply -f k8s/ && kubectl apply -f k8s/monitoreo/"
 }
