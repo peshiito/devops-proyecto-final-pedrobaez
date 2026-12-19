@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-
+# ─────────────────────────────────────────────────────────────
 # FinOps: prender y apagar el entorno local de KinesioGest.
 #   ./scripts/entorno.sh prender   → crea todo (cluster, app y monitoreo)
 #   ./scripts/entorno.sh apagar    → borra el cluster y libera RAM/CPU
 #   ./scripts/entorno.sh estado    → muestra si está prendido y cuánto consume
 # Se corre desde la raíz del proyecto.
-
+# ─────────────────────────────────────────────────────────────
 set -euo pipefail
 
 CLUSTER="kinesiogest"
@@ -22,7 +22,10 @@ verificar() {
   if [[ ! -f terraform/terraform.tfvars ]]; then
     echo "❌ Falta terraform/terraform.tfvars (copialo de terraform.tfvars.example)."; exit 1
   fi
-  docker context use default > /dev/null
+  # Docker tiene que estar corriendo (Docker Engine o Docker Desktop)
+  if ! docker info > /dev/null 2>&1; then
+    echo "❌ Docker no responde. ¿Está abierto? En Linux con Docker Desktop instalado, probá: docker context use default"; exit 1
+  fi
   # La versión se lee del Deployment: así siempre coincide con k8s/30-backend.yaml
   VERSION="$(grep -oE 'kinesiogest-backend:[0-9.]+' k8s/30-backend.yaml | head -1 | cut -d: -f2)"
   IMAGEN="kinesiogest-backend:${VERSION}"
@@ -34,7 +37,8 @@ consumo() {
   else
     echo "Cluster: apagado (0 de CPU y RAM)"
   fi
-  free -h | awk 'NR==1 || NR==2'
+  # free existe en Linux y WSL; en macOS se omite
+  if command -v free > /dev/null; then free -h | awk 'NR==1 || NR==2'; fi
 }
 
 prender() {
