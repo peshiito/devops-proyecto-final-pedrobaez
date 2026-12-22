@@ -1,0 +1,10 @@
+▶ Consumo ANTES de apagar
+Cluster (kinesiogest-control-plane): CPU 60.48% | RAM 2.905GiB / 15.49GiB
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            15Gi       6,1Gi       3,4Gi       310Mi       6,6Gi       9,4Gi
+
+▶ Consumo DESPUÉS de apagar
+Cluster: apagado (0 de CPU y RAM)
+               total       usado       libre  compartido   búf/caché  disponible
+Mem:            15Gi       3,5Gi       7,4Gi       286Mi       5,2Gi        11Gi
+
