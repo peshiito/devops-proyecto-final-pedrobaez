@@ -1,5 +1,6 @@
 const express = require("express");
 const helmet = require("helmet");
+const { limiteGeneral } = require("./limites");
 const { medirPeticiones } = require("./metricas");
 const authRoutes = require("./routes/auth.routes");
 const usuariosRoutes = require("./routes/usuarios.routes");
@@ -13,7 +14,13 @@ const estudiosRoutes = require("./routes/estudios.routes");
 
 const app = express();
 
+// La API está detrás de Traefik (Ingress): así se toma la IP real del cliente
+app.set("trust proxy", 1);
+
 app.use(helmet());
+
+// Límite de requests por IP (corrige las alertas de CodeQL)
+app.use(limiteGeneral);
 
 app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");

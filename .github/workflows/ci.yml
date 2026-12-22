@@ -107,7 +107,7 @@ jobs:
                   echo "TF_VAR_habilitar_monitoreo=false" >> "$GITHUB_ENV"
 
             - name: Construir la imagen del backend
-              run: docker build -t kinesiogest-backend:0.3.0 backend
+              run: docker build -t kinesiogest-backend:0.4.0 backend
 
             - name: Terraform - crear cluster, Traefik, metrics-server y secretos
               run: |
@@ -117,7 +117,7 @@ jobs:
 
             - name: Kubernetes - desplegar KinesioGest
               run: |
-                  kind load docker-image kinesiogest-backend:0.3.0 --name kinesiogest
+                  kind load docker-image kinesiogest-backend:0.4.0 --name kinesiogest
                   kubectl apply -f k8s/
                   kubectl wait --for=condition=complete job/migracion -n kinesiogest --timeout=300s
                   kubectl rollout status deployment/backend -n kinesiogest --timeout=180s
