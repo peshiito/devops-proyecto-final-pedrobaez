@@ -1,0 +1,11 @@
+Apply complete! Resources: 4 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+cluster = "kinesiogest"
+namespace = "kinesiogest"
+siguiente_paso = "kind load docker-image kinesiogest-backend:0.3.0 --name kinesiogest && kubectl apply -f k8s/ && kubectl apply -f k8s/monitoreo/"
+url_app = "http://kinesiogest.localhost"
+url_grafana = "http://grafana.localhost"
+url_prometheus = "http://prometheus.localhost"
+

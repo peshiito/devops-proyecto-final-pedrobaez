@@ -1,0 +1,15 @@
+NAME                           READY   STATUS      RESTARTS      AGE
+pod/backend-68ff58698c-5tbss   1/1     Running     0             51s
+pod/backend-68ff58698c-fxk2h   1/1     Running     0             51s
+pod/migracion-xbb9n            0/1     Completed   3 (36s ago)   51s
+pod/postgres-0                 1/1     Running     0             51s
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)           AGE
+service/backend    ClusterIP   10.96.13.54    <none>        80/TCP,9464/TCP   51s
+service/postgres   ClusterIP   10.96.226.67   <none>        5432/TCP          51s
+
+NAME                                    CLASS     HOSTS                   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/kinesiogest   traefik   kinesiogest.localhost             80      51s
+
+NAME                                          REFERENCE            TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: 6%/50%   2         10        2          51s

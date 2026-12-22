@@ -1,0 +1,5 @@
+completed	success	Merge pull request #24 from peshiito/developer	KinesioGest CI/CD	main	push	50494200369	5m53s	2026-12-19T13:39:42Z
+completed	success	docs: instalación para Linux, macOS y Windows; entorno.sh multiplataf…	KinesioGest CI/CD	developer	pull_request	50483911403	5m27s	2026-12-19T11:51:36Z
+completed	success	docs: instalación para Linux, macOS y Windows; entorno.sh multiplataf…	KinesioGest CI/CD	developer	push	50483826002	1m4s	2026-12-19T11:50:39Z
+completed	success	Merge pull request #23 from peshiito/developer	KinesioGest CI/CD	main	push	50284205243	6m10s	2026-12-18T11:17:59Z
+completed	failure	Fix(seguridad): contraseña de Grafana en un Secret de KUbernetes (no es los values de Helm)	KinesioGest CI/CD	developer	pull_request	50283571672	4m28s	2026-12-18T11:14:00Z
