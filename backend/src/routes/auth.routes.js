@@ -3,10 +3,11 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../db");
 const { autenticar } = require("../middlewares/auth");
+const { limiteLogin } = require("../limites");
 
 const router = express.Router();
 
-router.post("/login", async (req, res) => {
+router.post("/login", limiteLogin, async (req, res) => {
     const { email, password } = req.body || {};
 
     if (!email || !password) {
